@@ -38,8 +38,8 @@ public final class AntFactory {
 		Objects.requireNonNull(topLeft);
 		Objects.requireNonNull(random);
 		for (int i =0; i < count; i++) {
-			int x = topLeft.x + random.nextInt(width);
-			int y = topLeft.y + random.nextInt(height);
+			int x = topLeft.x() + random.nextInt(width);
+			int y = topLeft.y() + random.nextInt(height);
 			createWorker(new Position(x, y));
 		}
 	}

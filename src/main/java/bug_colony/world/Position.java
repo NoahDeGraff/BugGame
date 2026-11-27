@@ -1,13 +1,6 @@
 package bug_colony.world;
 
-public class Position {
-	public int x;
-	public int y;
-	
-	public Position(int x, int y) {
-		this.x = x;
-		this.y = y;
-	}
+public record Position(	int x, int y) {
 	
 	public Position translate(int offsetX, int offsetY) {
 		return new Position(x + offsetX, y + offsetY);

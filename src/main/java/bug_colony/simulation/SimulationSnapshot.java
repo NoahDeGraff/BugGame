@@ -48,16 +48,16 @@ public final class SimulationSnapshot {
 		for(Entity entity : simulation.getEntityManager().getEntitiesWith(AntComponent.class, PositionComponent.class)) {
 			PositionComponent positionComponent = entity.requireComponent(PositionComponent.class);
 			Position position = positionComponent.getPosition();
-			double renderX = position.x;
-			double renderY = position.y;
+			double renderX = position.x();
+			double renderY = position.y();
 			
 			 MovementComponent movement = entity.getComponent(MovementComponent.class).orElse(null);
 			 
 			 if(movement != null && movement.isMoving()) {
 				 Position destination = movement.getDestination();
 				 double progress = Math.min(1.0, movement.getProgress());
-				 renderX += (destination.x - position.x) * progress;
-				 renderY += (destination.y - position.y) * progress;
+				 renderX += (destination.x() - position.x()) * progress;
+				 renderY += (destination.y() - position.y()) * progress;
 			 }
 			 
 			 AntComponent ant = entity.requireComponent(AntComponent.class);

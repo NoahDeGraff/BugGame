@@ -38,7 +38,7 @@ public class Grid {
 	}
 	
 	public boolean isInBounds(Position position) {
-		return isInBounds(position.x,position.y);
+		return isInBounds(position.x(),position.y());
 	}
 	
 	public boolean isInBounds(int x, int y) {
@@ -47,7 +47,7 @@ public class Grid {
 	
 	public Tile getTile(Position position) {
 		Objects.requireNonNull(position);
-		return getTile(position.x, position.y);
+		return getTile(position.x(), position.y());
 	}
 	
 	public Tile getTile(int x, int y) {
@@ -71,8 +71,8 @@ public class Grid {
 		List<Tile> neighbors = new ArrayList<Tile>(4);
 		
 		for(int[] offset : offsets) {
-			int neighborX = position.x + offset[0];
-			int neighborY = position.y + offset[1];
+			int neighborX = position.x() + offset[0];
+			int neighborY = position.y() + offset[1];
 			
 			if (isInBounds(neighborX, neighborY)) {
 				neighbors.add(tiles[neighborY][neighborX]);

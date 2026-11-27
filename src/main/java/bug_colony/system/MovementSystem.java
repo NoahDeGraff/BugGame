@@ -18,7 +18,7 @@ public final class MovementSystem implements GameSystem {
 			
 			Position current = entity.requireComponent(PositionComponent.class).getPosition();
 			Position destination = movement.getDestination();
-			if(!isAdjacent(current, destination) || !context.getWorld().isPassable(destination)) {
+			if(current.manhattanDistanceTo(destination) != 1 || !context.getWorld().isPassable(destination)) {
 				movement.cancelMove();
 				continue;
 			}
@@ -33,9 +33,5 @@ public final class MovementSystem implements GameSystem {
 
 	}
 	
-	private boolean isAdjacent(Position first, Position second) {
-		int distance = Math.abs(first.x - second.x) + Math.abs(first.y - second.y);
-		return distance == 1;
-	}
 
 }
