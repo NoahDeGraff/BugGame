@@ -45,7 +45,7 @@ public class Tile {
 		return temperature;
 	}
 	
-	public void setTemperature(int temperature) {
+	public void setTemperature(double temperature) {
 		if (!Double.isFinite(temperature)) {
 			throw new IllegalArgumentException("Temperature must be finite.");
 		}

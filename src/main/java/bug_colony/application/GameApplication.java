@@ -13,9 +13,6 @@ import bug_colony.world.Position;
 import bug_colony.world.TileType;
 import bug_colony.world.World;
 
-/**
- * Headless for now
- */
 public final class GameApplication {
 	public static final int DEFAULT_WORLD_WIDTH = 40;
 	public static final int DEFAULT_WORLD_HEIGHT = 30;
@@ -68,7 +65,6 @@ public final class GameApplication {
 			for(int y = 0; y < surfaceY; y++) {
 				grid.getTile(x,y).setType(TileType.AIR);
 			}
-			grid.getTile(x,surfaceY).setType(TileType.CHAMBER);
 		}
 		
 		for(int y = CHAMBER_Y; y < CHAMBER_Y + CHAMBER_HEIGHT; y++) {

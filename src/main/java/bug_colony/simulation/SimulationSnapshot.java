@@ -56,8 +56,8 @@ public final class SimulationSnapshot {
 			 if(movement != null && movement.isMoving()) {
 				 Position destination = movement.getDestination();
 				 double progress = Math.min(1.0, movement.getProgress());
-				 renderX += (destination.x - position.x * progress);
-				 renderY += (destination.y - position.y * progress);
+				 renderX += (destination.x - position.x) * progress;
+				 renderY += (destination.y - position.y) * progress;
 			 }
 			 
 			 AntComponent ant = entity.requireComponent(AntComponent.class);
