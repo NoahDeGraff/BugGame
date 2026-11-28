@@ -8,6 +8,7 @@ import bug_colony.entity.component.AntComponent;
 import bug_colony.entity.component.AntComponent.Caste;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.world.Environment;
 import bug_colony.world.Grid;
 import bug_colony.world.Position;
 import bug_colony.world.TileType;
@@ -17,16 +18,20 @@ public final class SimulationSnapshot {
 	private final int width;
 	private final int height;
 	private final TileType[] tiles;
+	private final double[] scent;
+	private final double maxScent;
 	private final List<AntRenderData> ants;
 	private final long tick;
 	private final double simulationTimeSeconds;
 	
-	public SimulationSnapshot(int width, int height, TileType[] tiles, List<AntRenderData> ants, long tick,
+	public SimulationSnapshot(int width, int height, TileType[] tiles, double[] scent, double maxScent ,List<AntRenderData> ants, long tick,
 			double simulationTimeSeconds) {
 		super();
 		this.width = width;
 		this.height = height;
 		this.tiles = tiles.clone();
+		this.scent = scent;
+		this.maxScent = maxScent;
 		this.ants = List.copyOf(ants);
 		this.tick = tick;
 		this.simulationTimeSeconds = simulationTimeSeconds;
@@ -43,6 +48,8 @@ public final class SimulationSnapshot {
 				tileTypes[y*width+x] = grid.getTile(x, y).getType();
 			}
 		}
+		
+		Environment environment = simulation.getWorld().getEnvironment();
 		
 		List<AntRenderData> antData = new ArrayList<>();
 		for(Entity entity : simulation.getEntityManager().getEntitiesWith(AntComponent.class, PositionComponent.class)) {
@@ -68,7 +75,9 @@ public final class SimulationSnapshot {
 		return new SimulationSnapshot(
 				width, 
 				height, 
-				tileTypes, 
+				tileTypes,
+				environment.copyScent(),
+				environment.getMaxScent(),
 				antData, 
 				simulation.getTick(), 
 				simulation.getSimulationTimeSeconds()
@@ -78,6 +87,8 @@ public final class SimulationSnapshot {
     public int getWidth() { return width; }
     public int getHeight() { return height; }
     public TileType getTileType(int x, int y) { return tiles[y * width + x]; }
+    public double getScent(int x, int y) { return scent[y * width + x]; }
+    public double getMaxScent() { return maxScent; }
     public List<AntRenderData> getAnts() { return ants; }
     public long getTick() { return tick; }
     public double getSimulationTimeSeconds() { return simulationTimeSeconds; }

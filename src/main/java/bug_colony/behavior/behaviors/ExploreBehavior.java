@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import bug_colony.behavior.Behavior;
+import bug_colony.behavior.ScentSensor;
+import bug_colony.behavior.ScentSensor.Reading;
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
@@ -14,6 +16,16 @@ import bug_colony.world.Tile;
 // Moves an idle entity to a randomly selected passable neighbor tile
 public final class ExploreBehavior implements Behavior{
 	
+	
+	// Low constant utility. any real scent will beat this
+	public static final double BASE_UTILITY = 0.25;
+	
+	// Extra weight on a strongly scented neighbor
+	public static final double SCENT_BIAS = 3.0;
+	
+	// Level when neighbor gets half of the extra weight
+	public static final double SCENT_HALF_SATURATION = 1.0;
+	
 	@Override
 	public String getName() {return "Explore";}
 	
@@ -23,26 +35,23 @@ public final class ExploreBehavior implements Behavior{
 				|| !entity.hasComponent(MovementComponent.class)) return 0.0;
 		MovementComponent movement = entity.requireComponent(MovementComponent.class);
 		if (movement.isMoving()) return 0.0;
-		return getValidDestinations(entity,context).isEmpty() ? 0.0 : 1.0;
+		
+		return ScentSensor.passableNeighbors(entity, context).isEmpty() ? 0.0 : BASE_UTILITY;		
 	}
 	
 	@Override
 	public boolean begin(Entity entity, SimulationContext context) {
-		List<Position> destinations = getValidDestinations(entity, context);
-		if (destinations.isEmpty()) return false;
-		Position destination = destinations.get(context.getRandom().nextInt(destinations.size()));
+		
+		List<Reading> options = ScentSensor.passableNeighbors(entity, context);
+		Position destination = ScentSensor.pickWeighted(options, reading -> weightOf(reading.scent()), context.getRandom());
+		if(destination == null) return false;
+		
 		entity.requireComponent(MovementComponent.class).beginMove(destination);
 		return true;
 		
-		
 	}
 	
-	private List<Position> getValidDestinations(Entity entity, SimulationContext context){
-		Position current = entity.requireComponent(PositionComponent.class).getPosition();
-		List<Position> destinations = new ArrayList<Position>(4);
-		for(Tile neighbor : context.getWorld().getGrid().getNeighbors4(current)) {
-			if(neighbor.isPassable()) destinations.add(neighbor.getPosition());
-		}
-		return destinations;
+	private static double weightOf(double scent) {
+		return 1.0 + SCENT_BIAS * scent / (scent + SCENT_HALF_SATURATION);
 	}
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import bug_colony.behavior.Behavior;
 import bug_colony.behavior.BehaviorSelector;
 import bug_colony.behavior.behaviors.ExploreBehavior;
+import bug_colony.behavior.behaviors.FollowScentBehavior;
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.AntComponent;
 import bug_colony.entity.component.DecisionComponent;
@@ -18,7 +19,7 @@ public final class AntDecisionSystem implements GameSystem{
 	private final BehaviorSelector selector = new BehaviorSelector();
 	
 	// Add all ant behaviors here
-	private final List<Behavior> behaviors = List.of(new ExploreBehavior());
+	private final List<Behavior> behaviors = List.of(new ExploreBehavior(), new FollowScentBehavior());
 	
 	@Override
 	public void update(SimulationContext context, double deltaTime) {

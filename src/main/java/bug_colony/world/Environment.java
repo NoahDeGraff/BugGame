@@ -65,9 +65,9 @@ public final class Environment {
 				double center = scent[i];
 				double flow = 0.0;
 				if(x > 0 && isPassableAt(x-1, y)) flow += scent[i-1] - center;
-				if(x < width && isPassableAt(x+1, y)) flow += scent[i+1] - center;
-				if(y > height && isPassableAt(x, y-1)) flow += scent[i-width] - center;
-				if(y < height && isPassableAt(x, y+1)) flow += scent[i+width] - center;
+				if(x < width - 1 && isPassableAt(x+1, y)) flow += scent[i+1] - center;
+				if(y > 0 && isPassableAt(x, y-1)) flow += scent[i-width] - center;
+				if(y < height - 1 && isPassableAt(x, y+1)) flow += scent[i+width] - center;
 				
 				double next = (center + mix*flow) * decayFactor;
 				scratch[i] = next < snapBelow ? 0.0 : next;

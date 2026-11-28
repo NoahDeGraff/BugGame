@@ -2,6 +2,7 @@ package bug_colony.ui;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -10,6 +11,15 @@ import javax.swing.Timer;
 
 import bug_colony.application.GameLoop;
 import bug_colony.simulation.Simulation;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.Locale;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -104,6 +114,18 @@ public final class GameWindow extends JFrame {
         controls.add(speedLabel);
         controls.add(speedBox);
 
+        JCheckBox scentToggle = new JCheckBox("Show scent", true);
+        scentToggle.setOpaque(false);
+        scentToggle.setForeground(new Color(220, 220, 215));
+        scentToggle.addActionListener(
+                event -> worldPanel.setScentOverlayVisible(scentToggle.isSelected())
+        );
+        JLabel scentHint = new JLabel("<html>Click or drag on open<br>tiles to place scent</html>");
+        scentHint.setForeground(new Color(170, 170, 165));
+        scentHint.setFont(scentHint.getFont().deriveFont(11f));
+        controls.add(scentToggle);
+        controls.add(scentHint);
+
         JLabel legendTitle = new JLabel("TERRAIN");
         legendTitle.setForeground(new Color(235, 235, 230));
         legendTitle.setFont(legendTitle.getFont().deriveFont(Font.BOLD, 12f));
@@ -185,4 +207,3 @@ public final class GameWindow extends JFrame {
         worldPanel.repaint();
     }
 }
-
