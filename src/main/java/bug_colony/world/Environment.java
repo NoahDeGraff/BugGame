@@ -8,8 +8,13 @@ import java.util.Objects;
  */
 public final class Environment {
 	public static final double DEFAULT_MAX_SCENT = 100.0;
-	public static final double DEFAULT_DECAY_PER_SECOND = 0.10;
-	public static final double DEFAULT_DIFFUSION_PER_SECOND = 1.5;
+	public static final double DEFAULT_SCENT_DECAY_PER_SECOND = 0.10;
+	public static final double DEFAULT_SCENT_DIFFUSION_PER_SECOND = 1.5;
+	
+	public static final double DEFAULT_MOISTURE_DIFFUSION_PER_SECOND = 0.08;
+	public static final double DEFAULT_SURFACE_MOISTURE_EVAPORATION_PER_SECOND = 0.003;
+	public static final double DEFAULT_SOIL_MOISTURE_EVAPORATION_PER_SECOND = 0.0002;
+	public static final double MAX_MOISTURE = 1.0;
 	
 	private static final double MAX_DIFFUSION_STEPS = 0.25;
 	
@@ -19,37 +24,58 @@ public final class Environment {
 	private final int width;
 	private final int height;
 	private final double maxScent;
-	private final double decay_per_second;
-	private final double diffusion_per_second;
+	private final double scentDecayPerSecond;
+	private final double scentDiffusionPerSecond;
+	private final double moistureDiffusionPerSecond;
+	private final double surfaceMoistureEvaporationPerSecond;
+	private final double soilMoistureEvaporationPerSecond;
+	
 	
 	private double[] scent;
 	private double[] scratch;
+	private final double[] moistureScratch;
 	
 	public Environment(Grid grid) {
-		this(grid, DEFAULT_MAX_SCENT, DEFAULT_DECAY_PER_SECOND, DEFAULT_DIFFUSION_PER_SECOND);
+		this(grid, DEFAULT_MAX_SCENT, DEFAULT_SCENT_DECAY_PER_SECOND, DEFAULT_SCENT_DIFFUSION_PER_SECOND, 
+				DEFAULT_MOISTURE_DIFFUSION_PER_SECOND, DEFAULT_SURFACE_MOISTURE_EVAPORATION_PER_SECOND, 
+				DEFAULT_MOISTURE_DIFFUSION_PER_SECOND);
 	}
 
-	public Environment(Grid grid, double maxScent, double decay_per_second, double diffusion_per_second) {
+	public Environment(Grid grid, double maxScent, double scentDecayPerSecond, double scent_diffusion_per_second,
+			double moistureDiffusionPerSecond, double surfaceMoistureEvaporationPerSecond, double soilMoistureEvaporationPerSecond) {
 		this.grid = Objects.requireNonNull(grid);
 		requirePositiveFinite(maxScent, "Max Scent");
-		requireNonNegativeFinite(decay_per_second, "Decay rate");
-		requireNonNegativeFinite(diffusion_per_second, "Diffusion rate");
+		requireNonNegativeFinite(scentDecayPerSecond, "Scent decay rate");
+		requireNonNegativeFinite(scent_diffusion_per_second, "Scent diffusion rate");
+		requireNonNegativeFinite(moistureDiffusionPerSecond, "Moisture diffusion rate");
+		requireNonNegativeFinite(surfaceMoistureEvaporationPerSecond, "Surface moisture evaporation rate");
+		requireNonNegativeFinite(soilMoistureEvaporationPerSecond, "Soil moisture evaporation rate;");
+		
 		
 		this.width = grid.getWidth();
 		this.height = grid.getHeight();
 		this.maxScent = maxScent;
-		this.decay_per_second = decay_per_second;
-		this.diffusion_per_second = diffusion_per_second;
+		this.scentDecayPerSecond = scentDecayPerSecond;
+		this.scentDiffusionPerSecond = scent_diffusion_per_second;
+		this.moistureDiffusionPerSecond = moistureDiffusionPerSecond;
+		this.surfaceMoistureEvaporationPerSecond = surfaceMoistureEvaporationPerSecond;
+		this.soilMoistureEvaporationPerSecond = soilMoistureEvaporationPerSecond;
 		this.scent = new double[width*height];
 		this.scratch = new double[width*height];
+		this.moistureScratch = new double[width * height];
 	}
 	
 	public void update(double deltaTime) {
 		requirePositiveFinite(deltaTime, "Delta time must be a positive finite number");
-		
-		double mix = Math.min(diffusion_per_second * deltaTime, MAX_DIFFUSION_STEPS);
-		double decayFactor = Math.exp(-decay_per_second * deltaTime);
-		double snapBelow = decay_per_second > 0.0 ? EPSILON : 0;
+		updateScent(deltaTime);
+		updateMoisture(deltaTime);
+
+	}
+	
+	private void updateScent(double deltaTime) {
+		double mix = Math.min(scentDiffusionPerSecond * deltaTime, MAX_DIFFUSION_STEPS);
+		double decayFactor = Math.exp(-scentDecayPerSecond * deltaTime);
+		double snapBelow = scentDecayPerSecond > 0.0 ? EPSILON : 0;
 		
 		for(int y = 0; y < height; y++) {
 			for(int x = 0; x < width; x ++) {
@@ -77,6 +103,46 @@ public final class Environment {
 		double[] swap = scent;
 		scent = scratch;
 		scratch = swap;
+	}
+	
+	
+	private void updateMoisture(double deltaTime) {
+		double mix = Math.min(moistureDiffusionPerSecond * deltaTime, MAX_DIFFUSION_STEPS);
+		double surfaceEvaporation = Math.exp(-surfaceMoistureEvaporationPerSecond * deltaTime);
+		double soilEvaporation = Math.exp(-soilMoistureEvaporationPerSecond * deltaTime);
+		double[] nextMoisture = moistureScratch;
+		
+		// Read all old values before writing any new ones so diffusion is independent
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				Tile tile = grid.getTile(x,y);
+				int i = y * width + x;
+				if(!isSoilTile(tile)) {
+					nextMoisture[i] = tile.getMoisture();
+					continue;
+				}
+				
+				double center = tile.getMoisture();
+				double flow = 0.0;
+				if (x > 0 && isSoilTile(grid.getTile(x - 1, y))) flow += grid.getTile(x-1, y).getMoisture() - center;
+				if (x < width - 1 && isSoilTile(grid.getTile(x + 1, y))) flow += grid.getTile(x+1, y).getMoisture() - center;
+				if (y > 0 && isSoilTile(grid.getTile(x, y - 1))) flow += grid.getTile(x, y - 1).getMoisture() - center;
+				if (y < height - 1 && isSoilTile(grid.getTile(x, y + 1))) flow += grid.getTile(x, y + 1).getMoisture() - center;
+				
+				double evaporation = tile.getType() == TileType.SURFACE ? surfaceEvaporation : soilEvaporation;
+				nextMoisture[i] = Math.max(0.0, Math.min(MAX_MOISTURE, (center + mix * flow) * evaporation ));
+			}
+		}
+		
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				grid.getTile(x, y).setMoisture(nextMoisture[y * width + x]);
+			}
+		}
+	}
+	
+	private static boolean isSoilTile(Tile tile) {
+		return tile.getType() == TileType.SOIL || tile.getType() == TileType.SURFACE;
 	}
 	
 	public boolean addScent(int x, int y, double amount) {
@@ -115,6 +181,55 @@ public final class Environment {
 	public double[] copyScent() {
 		return Arrays.copyOf(scent, scent.length);
 	}
+	
+	// Adds water to a surface or soil tile. moisture is clamped to [0,1].
+	// return false if position outside grid or is not soil
+	public boolean addMoisture(int x, int y, double amount) {
+		requireNonNegativeFinite(amount, "Moisture amount");
+		
+		if(!grid.isInBounds(x, y)) return false;
+		
+		Tile tile = grid.getTile(x,y);
+		if(!isSoilTile(tile)) return false;
+		tile.setMoisture(Math.max(MAX_MOISTURE, tile.getMoisture() + amount));
+		return true;		
+	}
+	public boolean addMoisture(Position position, double amount) {
+		Objects.requireNonNull(position);
+		return addMoisture(position.x(), position.y(), amount);
+	}
+	
+	public double getMoisture(int x, int y) {
+		return grid.isInBounds(x, y) ? grid.getTile(x, y).getMoisture() : 0.0;
+	}
+	
+	public double getMoisture(Position position) {
+		Objects.requireNonNull(position);
+		return getMoisture(position.x(), position.y());
+	}
+	
+	public double getTotalMoisture() {
+		double total = 0.0;
+		for (Tile tile : grid.getAllTiles()) {
+			if(isSoilTile(tile)) {
+				total += tile.getMoisture();
+			}
+		}
+		return total;
+	}
+	
+	// row-major moisture snapshot for rendering
+	public double[] copyMoisture() {
+		double[] result = new double[width * height];
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				result[y * width + x] = grid.getTile(x, y).getMoisture();
+			}
+		}
+		return result;
+	}
+	
+	
 	
 	public double getMaxScent() {return maxScent;}
 	public int getWidth() {return width;}
