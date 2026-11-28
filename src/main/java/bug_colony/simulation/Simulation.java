@@ -3,6 +3,8 @@ package bug_colony.simulation;
 import java.util.Objects;
 import java.util.Random;
 
+import bug_colony.interaction.CommandQueue;
+import bug_colony.interaction.SimulationCommand;
 import bug_colony.world.World;
 
 public final class Simulation {
@@ -11,6 +13,7 @@ public final class Simulation {
 	private final EntityManager entityManager;
 	private final SystemManager systemManager;
 	private final SimulationContext context;
+	private final CommandQueue commandQueue = new CommandQueue();
 	
 	private long tick;
 	private double simulationTimeSeconds;
@@ -30,10 +33,19 @@ public final class Simulation {
 			throw new IllegalArgumentException("Delta time must be a positive finite number.");
 		}
 		
+		// Order matters: player input first, then enviornment changes, 
+		// then ants sense the world
+		commandQueue.drain(context);
+		world.getEnvironment().update(deltaTime);
 		systemManager.update(context, deltaTime);
 		tick++;
 		simulationTimeSeconds += deltaTime;
 		renderSnapshot = SimulationSnapshot.capture(this);
+	}
+	
+	// Safe to call from any thread, applies at start of next tick
+	public void submitCommand(SimulationCommand command) {
+		commandQueue.submit(command);
 	}
 	
 	public void refreshRenderSnapshot() {

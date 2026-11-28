@@ -49,7 +49,7 @@ public class Entity {
 	public <T extends Component> T requireComponent(Class<T> type) {
 		return getComponent(type).orElseThrow(
 				()->new IllegalStateException(
-						"Entity " + id + "does not have "
+						"Entity " + id + " does not have "
 						+ type.getSimpleName())
 				);
 	}
