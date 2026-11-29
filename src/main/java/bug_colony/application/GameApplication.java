@@ -6,6 +6,7 @@ import bug_colony.entity.factory.AntFactory;
 import bug_colony.simulation.Simulation;
 import bug_colony.simulation.SystemManager;
 import bug_colony.system.AntDecisionSystem;
+import bug_colony.system.DiggingSystem;
 import bug_colony.system.MovementSystem;
 import bug_colony.ui.GameWindow;
 import bug_colony.world.Grid;
@@ -33,9 +34,11 @@ public final class GameApplication {
 		
 		World world = createInitialWorld();
 		
+		// Add all systems here
 		SystemManager systemManager = new SystemManager();
 		systemManager.addSystem(new AntDecisionSystem());
 		systemManager.addSystem(new MovementSystem());
+		systemManager.addSystem(new DiggingSystem());
 		
 		simulation = new Simulation(world, systemManager);
 		AntFactory antFactory = new AntFactory(simulation.getEntityManager());

@@ -16,7 +16,10 @@ public final class Environment {
 	public static final double DEFAULT_SOIL_MOISTURE_EVAPORATION_PER_SECOND = 0.0002;
 	public static final double MAX_MOISTURE = 1.0;
 	
+	
 	private static final double MAX_DIFFUSION_STEPS = 0.25;
+	private static final double HORIZONTAL_MOISTURE_DIFFUSION = 0.02;
+	private static final double VERTICAL_MOISTURE_DIFFUSION = 0.16;
 	
 	private static final double EPSILON = 1e-4;
 	
@@ -38,7 +41,7 @@ public final class Environment {
 	public Environment(Grid grid) {
 		this(grid, DEFAULT_MAX_SCENT, DEFAULT_SCENT_DECAY_PER_SECOND, DEFAULT_SCENT_DIFFUSION_PER_SECOND, 
 				DEFAULT_MOISTURE_DIFFUSION_PER_SECOND, DEFAULT_SURFACE_MOISTURE_EVAPORATION_PER_SECOND, 
-				DEFAULT_MOISTURE_DIFFUSION_PER_SECOND);
+				DEFAULT_SOIL_MOISTURE_EVAPORATION_PER_SECOND);
 	}
 
 	public Environment(Grid grid, double maxScent, double scentDecayPerSecond, double scent_diffusion_per_second,
@@ -108,6 +111,10 @@ public final class Environment {
 	
 	private void updateMoisture(double deltaTime) {
 		double mix = Math.min(moistureDiffusionPerSecond * deltaTime, MAX_DIFFUSION_STEPS);
+		
+		double horizontalMix = Math.min(HORIZONTAL_MOISTURE_DIFFUSION * deltaTime, MAX_DIFFUSION_STEPS);
+		double verticalMix = Math.min(VERTICAL_MOISTURE_DIFFUSION * deltaTime, MAX_DIFFUSION_STEPS);
+		
 		double surfaceEvaporation = Math.exp(-surfaceMoistureEvaporationPerSecond * deltaTime);
 		double soilEvaporation = Math.exp(-soilMoistureEvaporationPerSecond * deltaTime);
 		double[] nextMoisture = moistureScratch;
@@ -124,13 +131,23 @@ public final class Environment {
 				
 				double center = tile.getMoisture();
 				double flow = 0.0;
-				if (x > 0 && isSoilTile(grid.getTile(x - 1, y))) flow += grid.getTile(x-1, y).getMoisture() - center;
-				if (x < width - 1 && isSoilTile(grid.getTile(x + 1, y))) flow += grid.getTile(x+1, y).getMoisture() - center;
-				if (y > 0 && isSoilTile(grid.getTile(x, y - 1))) flow += grid.getTile(x, y - 1).getMoisture() - center;
-				if (y < height - 1 && isSoilTile(grid.getTile(x, y + 1))) flow += grid.getTile(x, y + 1).getMoisture() - center;
+				if (x > 0 && isSoilTile(grid.getTile(x - 1, y))) flow += horizontalMix * (grid.getTile(x-1, y).getMoisture() - center);
+				if (x < width - 1 && isSoilTile(grid.getTile(x + 1, y))) flow += horizontalMix * (grid.getTile(x+1, y).getMoisture() - center);
+				
+				//Water only diffuses downward, never upward
+				if (y > 0 && isSoilTile(grid.getTile(x, y - 1))) {
+					double above = grid.getTile(x, y-1).getMoisture();
+					flow += verticalMix * Math.max(0.0, above - center);
+				} 
+				if (y < height - 1 && isSoilTile(grid.getTile(x, y + 1))) {
+					double below = grid.getTile(x, y + 1).getMoisture();
+					flow -= verticalMix * Math.max(0.0, center - below);
+					//flow += grid.getTile(x, y + 1).getMoisture() - center;
+				} 
 				
 				double evaporation = tile.getType() == TileType.SURFACE ? surfaceEvaporation : soilEvaporation;
-				nextMoisture[i] = Math.max(0.0, Math.min(MAX_MOISTURE, (center + mix * flow) * evaporation ));
+				
+				nextMoisture[i] = Math.max(0.0, Math.min(MAX_MOISTURE, (center + flow) * evaporation ));
 			}
 		}
 		
@@ -191,7 +208,7 @@ public final class Environment {
 		
 		Tile tile = grid.getTile(x,y);
 		if(!isSoilTile(tile)) return false;
-		tile.setMoisture(Math.max(MAX_MOISTURE, tile.getMoisture() + amount));
+		tile.setMoisture(Math.min(MAX_MOISTURE, tile.getMoisture() + amount));
 		return true;		
 	}
 	public boolean addMoisture(Position position, double amount) {

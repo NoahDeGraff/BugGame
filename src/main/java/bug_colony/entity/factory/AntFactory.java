@@ -6,6 +6,7 @@ import java.util.random.RandomGenerator;
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.AntComponent;
 import bug_colony.entity.component.DecisionComponent;
+import bug_colony.entity.component.DiggingComponent;
 import bug_colony.entity.component.EnergyComponent;
 import bug_colony.entity.component.HungerComponent;
 import bug_colony.entity.component.MovementComponent;
@@ -28,6 +29,7 @@ public final class AntFactory {
 		ant.addComponent(new HungerComponent(100.0, 100.0));
 		ant.addComponent(new EnergyComponent(100.0, 100.0));
 		ant.addComponent(new DecisionComponent());
+		ant.addComponent(new DiggingComponent());
 		return ant;
 	}
 	

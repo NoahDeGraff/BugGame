@@ -126,6 +126,29 @@ public final class GameWindow extends JFrame {
         controls.add(scentToggle);
         controls.add(scentHint);
 
+        JCheckBox moistureToggle = new JCheckBox("Show soil moisture", false);
+        moistureToggle.setOpaque(false);
+        moistureToggle.setForeground(new Color(220, 220, 215));
+        moistureToggle.addActionListener(
+                event -> worldPanel.setMoistureOverlayVisible(moistureToggle.isSelected())
+        );
+        controls.add(moistureToggle);
+
+        JLabel toolLabel = new JLabel("Brush tool");
+        toolLabel.setForeground(new Color(220, 220, 215));
+        JComboBox<String> toolBox = new JComboBox<>(new String[]{"Scent", "Water"});
+        toolBox.addActionListener(event -> {
+            String selected = (String) toolBox.getSelectedItem();
+            worldPanel.setActiveTool("Water".equals(selected)
+                    ? WorldPanel.Tool.WATER : WorldPanel.Tool.SCENT);
+        });
+        controls.add(toolLabel);
+        controls.add(toolBox);
+        JLabel waterHint = new JLabel("<html>Choose Water, then click or drag<br>over soil or the surface</html>");
+        waterHint.setForeground(new Color(170, 170, 165));
+        waterHint.setFont(waterHint.getFont().deriveFont(11f));
+        controls.add(waterHint);
+
         JLabel legendTitle = new JLabel("TERRAIN");
         legendTitle.setForeground(new Color(235, 235, 230));
         legendTitle.setFont(legendTitle.getFont().deriveFont(Font.BOLD, 12f));

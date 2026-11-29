@@ -14,7 +14,7 @@ public class Tile {
 	public Tile(Position position, TileType type) {
 		this.position = Objects.requireNonNull(position);
 		this.type = Objects.requireNonNull(type);
-		this.moisture = 0.5;
+		this.moisture = 0.01;
 		this.temperature = 22.0;
 	}
 

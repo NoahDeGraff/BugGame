@@ -19,18 +19,20 @@ public final class SimulationSnapshot {
 	private final int height;
 	private final TileType[] tiles;
 	private final double[] scent;
+	private final double[] moisture;
 	private final double maxScent;
 	private final List<AntRenderData> ants;
 	private final long tick;
 	private final double simulationTimeSeconds;
 	
-	public SimulationSnapshot(int width, int height, TileType[] tiles, double[] scent, double maxScent ,List<AntRenderData> ants, long tick,
+	public SimulationSnapshot(int width, int height, TileType[] tiles, double[] scent, double[] moisture, double maxScent ,List<AntRenderData> ants, long tick,
 			double simulationTimeSeconds) {
 		super();
 		this.width = width;
 		this.height = height;
 		this.tiles = tiles.clone();
 		this.scent = scent;
+		this.moisture = moisture.clone();
 		this.maxScent = maxScent;
 		this.ants = List.copyOf(ants);
 		this.tick = tick;
@@ -77,6 +79,7 @@ public final class SimulationSnapshot {
 				height, 
 				tileTypes,
 				environment.copyScent(),
+				environment.copyMoisture(),
 				environment.getMaxScent(),
 				antData, 
 				simulation.getTick(), 
@@ -88,6 +91,7 @@ public final class SimulationSnapshot {
     public int getHeight() { return height; }
     public TileType getTileType(int x, int y) { return tiles[y * width + x]; }
     public double getScent(int x, int y) { return scent[y * width + x]; }
+    public double getMoisture(int x, int y) { return moisture[y * width + x]; }
     public double getMaxScent() { return maxScent; }
     public List<AntRenderData> getAnts() { return ants; }
     public long getTick() { return tick; }
