@@ -8,6 +8,7 @@ import bug_colony.entity.Entity;
 import bug_colony.entity.component.DiggingComponent;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.movement.MovementRules;
 import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Position;
 import bug_colony.world.Tile;
@@ -61,6 +62,7 @@ public final class DigBehavior implements Behavior {
 			if(!tile.getType().isExcavatable()) continue;
 			double moisture = tile.getMoisture();
 			if (moisture < MIN_MOISTURE || moisture > MAX_MOISTURE) continue;
+			if (!MovementRules.canMoveAfterExcavation(entity, context.getWorld(), current, tile.getPosition())) continue;
 			if (isBeingDug(tile.getPosition(), entity, context)) continue;
 			candidates.add(tile.getPosition());
 		}

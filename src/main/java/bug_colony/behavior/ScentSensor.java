@@ -8,6 +8,7 @@ import java.util.function.ToDoubleFunction;
 
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.movement.MovementRules;
 import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Environment;
 import bug_colony.world.Position;
@@ -26,19 +27,34 @@ public final class ScentSensor {
 		return context.getWorld().getEnvironment().getScent(current);
 	}
 	
-	// scent on every passable neighbor
-	public static List<Reading> passableNeighbors(Entity entity, SimulationContext context){
+//	// scent on every passable neighbor
+//	public static List<Reading> passableNeighbors(Entity entity, SimulationContext context){
+//		Position current = entity.requireComponent(PositionComponent.class).getPosition();
+//		Environment environment = context.getWorld().getEnvironment();
+//		List<Reading> readings = new ArrayList<>(4);
+//		for (Tile neighbor : context.getWorld().getGrid().getNeighbors4(current)) {
+//			if(neighbor.isPassable()) {
+//				Position position = neighbor.getPosition();
+//				readings.add(new Reading(position, environment.getScent(position)));
+//			}
+//		}
+//		return readings;
+//	}
+	
+	// Scent readings are limited to tiles this entity can legally move to.
+	public static List<Reading> reachableNeighbors(Entity entity, SimulationContext context) {
 		Position current = entity.requireComponent(PositionComponent.class).getPosition();
 		Environment environment = context.getWorld().getEnvironment();
 		List<Reading> readings = new ArrayList<>(4);
 		for (Tile neighbor : context.getWorld().getGrid().getNeighbors4(current)) {
-			if(neighbor.isPassable()) {
-				Position position = neighbor.getPosition();
+			Position position = neighbor.getPosition();
+			if(MovementRules.canMove(entity, context.getWorld(), current, position)) {
 				readings.add(new Reading(position, environment.getScent(position)));
 			}
 		}
 		return readings;
 	}
+	
 	
 	public static Position pickWeighted(
 			List<Reading> options, ToDoubleFunction<Reading> weight, Random random) {

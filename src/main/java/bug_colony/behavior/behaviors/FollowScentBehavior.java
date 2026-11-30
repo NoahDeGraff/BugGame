@@ -60,7 +60,7 @@ public final class FollowScentBehavior implements Behavior {
 	
 	private List<Reading> uphill(Entity entity, SimulationContext context, double here){
 		List<Reading> result = new ArrayList<>(4);
-		for(Reading reading : ScentSensor.passableNeighbors(entity, context)) {
+		for(Reading reading : ScentSensor.reachableNeighbors(entity, context)) {
 			if(reading.scent() > here + MIN_GRADIENT) {
 				result.add(reading);
 			}

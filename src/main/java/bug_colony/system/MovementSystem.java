@@ -3,6 +3,7 @@ package bug_colony.system;
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.movement.MovementRules;
 import bug_colony.simulation.GameSystem;
 import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Position;
@@ -18,7 +19,7 @@ public final class MovementSystem implements GameSystem {
 			
 			Position current = entity.requireComponent(PositionComponent.class).getPosition();
 			Position destination = movement.getDestination();
-			if(current.manhattanDistanceTo(destination) != 1 || !context.getWorld().isPassable(destination)) {
+			if(!MovementRules.canMove(entity, context.getWorld(), current, destination)) {
 				movement.cancelMove();
 				continue;
 			}

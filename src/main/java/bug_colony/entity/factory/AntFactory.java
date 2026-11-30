@@ -11,6 +11,8 @@ import bug_colony.entity.component.EnergyComponent;
 import bug_colony.entity.component.HungerComponent;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.entity.component.SurfaceMovementComponent;
+import bug_colony.entity.component.WallClimbingComponent;
 import bug_colony.simulation.EntityManager;
 import bug_colony.world.Position;
 
@@ -26,10 +28,13 @@ public final class AntFactory {
 		ant.addComponent(new AntComponent(AntComponent.Caste.WORKER, 0));
 		ant.addComponent(new PositionComponent(position));
 		ant.addComponent(new MovementComponent(2.0));
+		ant.addComponent(new SurfaceMovementComponent());
+		ant.addComponent(new WallClimbingComponent());
 		ant.addComponent(new HungerComponent(100.0, 100.0));
 		ant.addComponent(new EnergyComponent(100.0, 100.0));
 		ant.addComponent(new DecisionComponent());
 		ant.addComponent(new DiggingComponent());
+		
 		return ant;
 	}
 	

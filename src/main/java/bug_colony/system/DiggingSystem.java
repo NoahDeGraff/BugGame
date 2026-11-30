@@ -5,6 +5,7 @@ import bug_colony.entity.Entity;
 import bug_colony.entity.component.DiggingComponent;
 import bug_colony.entity.component.MovementComponent;
 import bug_colony.entity.component.PositionComponent;
+import bug_colony.movement.MovementRules;
 import bug_colony.simulation.GameSystem;
 import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Position;
@@ -46,7 +47,10 @@ public final class DiggingSystem implements GameSystem {
 			if (digging.getProgressSeconds() >= DIG_DURATION_SECONDS) {
 				targetTile.setType(TileType.TUNNEL);
 				digging.finishDig();
-				movement.beginMove(target);
+				if (MovementRules.canMove(ant, context.getWorld(), current, target)) {
+					movement.beginMove(target);
+				}
+				
 			}
 			
 		}

@@ -36,13 +36,13 @@ public final class ExploreBehavior implements Behavior{
 		MovementComponent movement = entity.requireComponent(MovementComponent.class);
 		if (movement.isMoving()) return 0.0;
 		
-		return ScentSensor.passableNeighbors(entity, context).isEmpty() ? 0.0 : BASE_UTILITY;		
+		return ScentSensor.reachableNeighbors(entity, context).isEmpty() ? 0.0 : BASE_UTILITY;		
 	}
 	
 	@Override
 	public boolean begin(Entity entity, SimulationContext context) {
 		
-		List<Reading> options = ScentSensor.passableNeighbors(entity, context);
+		List<Reading> options = ScentSensor.reachableNeighbors(entity, context);
 		Position destination = ScentSensor.pickWeighted(options, reading -> weightOf(reading.scent()), context.getRandom());
 		if(destination == null) return false;
 		
