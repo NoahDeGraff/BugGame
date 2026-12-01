@@ -11,6 +11,7 @@ import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Position;
 import bug_colony.world.Tile;
 import bug_colony.world.TileType;
+import bug_colony.world.TunnelRules;
 
 // Advances excavation and turns soil into tunnel
 public final class DiggingSystem implements GameSystem {
@@ -37,6 +38,7 @@ public final class DiggingSystem implements GameSystem {
 			Tile targetTile = context.getWorld().getGrid().getTile(target);
 			double moisture = targetTile.getMoisture();
 			if(!targetTile.getType().isExcavatable()
+					|| !TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), target)
 					|| moisture < DigBehavior.MIN_MOISTURE
 					|| moisture > DigBehavior.MAX_MOISTURE) {
 				digging.cancelDig();

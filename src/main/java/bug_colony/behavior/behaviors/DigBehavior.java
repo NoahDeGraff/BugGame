@@ -12,6 +12,7 @@ import bug_colony.movement.MovementRules;
 import bug_colony.simulation.SimulationContext;
 import bug_colony.world.Position;
 import bug_colony.world.Tile;
+import bug_colony.world.TunnelRules;
 
 // Starts an excavtion of a suitable neighboring soil tile
 public final class DigBehavior implements Behavior {
@@ -60,6 +61,7 @@ public final class DigBehavior implements Behavior {
 		
 		for(Tile tile : context.getWorld().getGrid().getNeighbors4(current)) {
 			if(!tile.getType().isExcavatable()) continue;
+			if(!TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), tile.getPosition())) continue;
 			double moisture = tile.getMoisture();
 			if (moisture < MIN_MOISTURE || moisture > MAX_MOISTURE) continue;
 			if (!MovementRules.canMoveAfterExcavation(entity, context.getWorld(), current, tile.getPosition())) continue;

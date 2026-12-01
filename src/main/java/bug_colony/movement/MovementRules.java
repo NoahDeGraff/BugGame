@@ -46,9 +46,10 @@ public final class MovementRules {
 		
 		// CHAMBER tiles allow movement across them
 		TileType currentType = world.getGrid().getTile(from).getType();
-		if(currentType == TileType.CHAMBER
+		if(     true
+				//currentType == TileType.CHAMBER
 				&& destinationType == TileType.CHAMBER
-				&& from.y() == to.y()
+				//&& from.y() == to.y()
 				) 
 		{
 			return true;
