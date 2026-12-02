@@ -67,7 +67,8 @@ public final class MovementRules {
 			// Bottom of world is solid
 			return true;
 		}
-		return grid.getTile(position.x(), belowY).getType().isSolid();
+		return grid.getTile(position.x(), belowY).getType().isSolid() 
+				|| grid.getTile(position.x(), belowY).getType ()== TileType.CHAMBER;
 	}
 	
 	private static boolean touchesSolidSurface(Grid grid, Position position) {

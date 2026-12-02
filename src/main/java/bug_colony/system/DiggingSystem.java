@@ -1,5 +1,8 @@
 package bug_colony.system;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import bug_colony.behavior.behaviors.DigBehavior;
 import bug_colony.entity.Entity;
 import bug_colony.entity.component.DiggingComponent;
@@ -37,8 +40,9 @@ public final class DiggingSystem implements GameSystem {
 			}
 			Tile targetTile = context.getWorld().getGrid().getTile(target);
 			double moisture = targetTile.getMoisture();
+			List<Position> reservedDigTargets = getOtherDigTargets(ant, context);
 			if(!targetTile.getType().isExcavatable()
-					|| !TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), target)
+					|| !TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), target, reservedDigTargets)
 					|| moisture < DigBehavior.MIN_MOISTURE
 					|| moisture > DigBehavior.MAX_MOISTURE) {
 				digging.cancelDig();
@@ -57,6 +61,18 @@ public final class DiggingSystem implements GameSystem {
 			
 		}
 
+	}
+	
+	private static List<Position> getOtherDigTargets(Entity currentAnt, SimulationContext context) {
+		List<Position> targets = new ArrayList<Position>();
+		for (Entity other : context.getEntityManager().getEntitiesWith(DiggingComponent.class)) {
+			if (other == currentAnt) continue;
+			DiggingComponent otherDigging = other.requireComponent(DiggingComponent.class);
+			if (otherDigging.isDigging()) {
+				targets.add(otherDigging.getTarget());
+			}
+		}
+		return targets;
 	}
 
 }

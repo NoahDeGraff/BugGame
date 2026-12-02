@@ -58,26 +58,39 @@ public final class DigBehavior implements Behavior {
 	private static List<Position> findDiggableNeighbors(Entity entity, SimulationContext context){
 		Position current = entity.requireComponent(PositionComponent.class).getPosition();
 		List<Position> candidates = new ArrayList<>(4);
+		List<Position> reservedDigTargets = getReservedDigTargets(entity, context);
 		
 		for(Tile tile : context.getWorld().getGrid().getNeighbors4(current)) {
 			if(!tile.getType().isExcavatable()) continue;
-			if(!TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), tile.getPosition())) continue;
+			if(!TunnelRules.canExcavateAsSingleWidthTunnel(context.getWorld().getGrid(), tile.getPosition(),reservedDigTargets)) continue;
 			double moisture = tile.getMoisture();
 			if (moisture < MIN_MOISTURE || moisture > MAX_MOISTURE) continue;
-			if (!MovementRules.canMoveAfterExcavation(entity, context.getWorld(), current, tile.getPosition())) continue;
-			if (isBeingDug(tile.getPosition(), entity, context)) continue;
+			//if (!MovementRules.canMoveAfterExcavation(entity, context.getWorld(), current, tile.getPosition())) continue;
+			//if (isBeingDug(tile.getPosition(), entity, context)) continue;
 			candidates.add(tile.getPosition());
 		}
 		return candidates;
 	}
 	
-	private static boolean isBeingDug(Position target, Entity requester, SimulationContext context) {
+//	private static boolean isBeingDug(Position target, Entity requester, SimulationContext context) {
+//		for (Entity other : context.getEntityManager().getEntitiesWith(DiggingComponent.class)) {
+//			if (other == requester) continue;
+//			Position otherTarget = other.requireComponent(DiggingComponent.class).getTarget();
+//			if (target.equals(otherTarget)) return true;
+//		}
+//		return false;
+//	}
+	
+	private static List<Position> getReservedDigTargets(Entity requester, SimulationContext context) {
+		List<Position> reserved = new ArrayList<Position>();
 		for (Entity other : context.getEntityManager().getEntitiesWith(DiggingComponent.class)) {
 			if (other == requester) continue;
-			Position otherTarget = other.requireComponent(DiggingComponent.class).getTarget();
-			if (target.equals(otherTarget)) return true;
+			DiggingComponent digging = other.requireComponent(DiggingComponent.class);
+			if (digging.isDigging()) {
+				reserved.add(digging.getTarget());
+			}
 		}
-		return false;
+		return reserved;
 	}
 	
 
