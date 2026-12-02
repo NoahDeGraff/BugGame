@@ -68,7 +68,7 @@ public final class MovementRules {
 			return true;
 		}
 		return grid.getTile(position.x(), belowY).getType().isSolid() 
-				|| grid.getTile(position.x(), belowY).getType ()== TileType.CHAMBER;
+				|| grid.getTile(position.x(), position.y()).getType ()== TileType.CHAMBER;
 	}
 	
 	private static boolean touchesSolidSurface(Grid grid, Position position) {
